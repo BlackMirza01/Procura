@@ -70,3 +70,7 @@ outbox/                approved emails land here as .eml files
 - Web search never leaves the box; it reads `fixtures/suppliers.json`.  
 - Quote “PDFs” in the demo are text files with `--- page N ---` markers.  
 - Rejecting the plan fails the case; rejecting the recommendation sends it back through analysis.
+
+## About the code
+
+This project was made with AI assistance. All fixing and code review was done by me ([BlackMirza01](https://github.com/BlackMirza01)).
