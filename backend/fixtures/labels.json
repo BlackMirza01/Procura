@@ -1,0 +1,33 @@
+{
+  "case_key": "lldpe_500t_rotterdam",
+  "recommended_supplier": "PolyChem GmbH",
+  "quotes": {
+    "quote_polychem.txt": {
+      "supplier_name": "PolyChem GmbH",
+      "price_per_t": 1280.0,
+      "currency": "EUR",
+      "incoterm": "CIF Rotterdam",
+      "payment_terms_contains": "Net 45",
+      "lead_time_days": 21,
+      "moq_t": 100.0
+    },
+    "quote_gulfresin.txt": {
+      "supplier_name": "GulfResin LLC",
+      "price_per_t": 1210.0,
+      "currency": "USD",
+      "incoterm": "EXW Jebel Ali",
+      "payment_terms_contains": "LC",
+      "lead_time_days": 45,
+      "moq_t": 250.0
+    },
+    "quote_nordicfilm.txt": {
+      "supplier_name": "NordicFilm AS",
+      "price_per_t": 1340.0,
+      "currency": "EUR",
+      "incoterm": "DDP Rotterdam",
+      "payment_terms_contains": "Net 30",
+      "lead_time_days": 28,
+      "moq_t": 150.0
+    }
+  }
+}

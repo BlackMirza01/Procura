@@ -1,0 +1,62 @@
+[
+  {
+    "id": "polychem",
+    "name": "PolyChem GmbH",
+    "location": "Cologne, Germany",
+    "capacity_t_year": 180000,
+    "materials": ["LLDPE", "LDPE", "film grade"],
+    "tags": ["eu", "cif", "rotterdam"],
+    "certifications": ["ISO 9001", "ISO 14001", "REACH"],
+    "url": "https://fake-suppliers.local/polychem-gmbh/profile",
+    "recent_news": [
+      "Expanded film-grade LLDPE line in 2025",
+      "Signed multi-year offtake with a Benelux converter"
+    ],
+    "risk_flags": []
+  },
+  {
+    "id": "gulfresin",
+    "name": "GulfResin LLC",
+    "location": "Jebel Ali, UAE",
+    "capacity_t_year": 420000,
+    "materials": ["LLDPE", "HDPE"],
+    "tags": ["exw", "gulf", "export"],
+    "certifications": ["ISO 9001"],
+    "url": "https://fake-suppliers.local/gulfresin-llc/profile",
+    "recent_news": [
+      "Announced new export terminal slot in Q4"
+    ],
+    "risk_flags": [
+      "Long ocean transit to NWE",
+      "FX exposure on USD invoices"
+    ]
+  },
+  {
+    "id": "nordicfilm",
+    "name": "NordicFilm AS",
+    "location": "Stavanger, Norway",
+    "capacity_t_year": 95000,
+    "materials": ["LLDPE", "film grade", "metallocene"],
+    "tags": ["ddp", "nordics", "eu"],
+    "certifications": ["ISO 9001", "ISCC PLUS"],
+    "url": "https://fake-suppliers.local/nordicfilm-as/profile",
+    "recent_news": [
+      "Pilot of bio-attributed LLDPE grades"
+    ],
+    "risk_flags": [
+      "Tighter MOQ on film grades"
+    ]
+  },
+  {
+    "id": "eastpolymer",
+    "name": "EastPolymer Co",
+    "location": "Busan, South Korea",
+    "capacity_t_year": 250000,
+    "materials": ["PP", "LLDPE"],
+    "tags": ["asia", "fob"],
+    "certifications": ["ISO 9001"],
+    "url": "https://fake-suppliers.local/eastpolymer/profile",
+    "recent_news": ["Capacity debottleneck completed"],
+    "risk_flags": ["Lead times sensitive to vessel space"]
+  }
+]

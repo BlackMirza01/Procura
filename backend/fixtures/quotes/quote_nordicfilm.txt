@@ -1,0 +1,17 @@
+NordicFilm AS
+Sales quotation
+--- page 1 ---
+Supplier: NordicFilm AS
+Grade: LLDPE film grade metallocene blend
+Qty: 500 tonnes
+
+Price: EUR 1,340 per tonne
+Incoterm: DDP Rotterdam
+Payment terms: Net 30 days
+Lead time: 28 days
+MOQ: 150 t
+Validity date: 2026-03-01
+
+--- page 2 ---
+Penalties: late delivery credit 0.25%/week after 7-day grace.
+ISCC PLUS mass-balance option available on request.
