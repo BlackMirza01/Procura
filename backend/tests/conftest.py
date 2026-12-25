@@ -20,8 +20,9 @@ TEST_DIR.mkdir(exist_ok=True)
 os.environ["PROCURA_DATABASE_URL"] = f"sqlite:///{TEST_DIR / 'test.db'}"
 os.environ["PROCURA_CHECKPOINT_DB"] = str(TEST_DIR / "test_checkpoints.db")
 os.environ["PROCURA_MAX_STEPS"] = "25"
+os.environ.setdefault("PROCURA_SECRET_KEY", "test-only-key-0123456789abcdef0123456789")
 
-from app.config import FIXTURES_DIR, OUTBOX_DIR, get_settings  # noqa: E402
+from app.config import FIXTURES_DIR, get_settings  # noqa: E402
 from app.db import Base, get_db  # noqa: E402
 from app.graph import build as graph_build  # noqa: E402
 from app.main import app  # noqa: E402
@@ -119,3 +120,29 @@ def auth_header(client):
 @pytest.fixture
 def labels():
     return json.loads((FIXTURES_DIR / "labels.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def quoted_case(client, auth_header):
+    """A case with the three fixture quotes uploaded, ready to run."""
+    r = client.post(
+        "/api/cases",
+        headers=auth_header,
+        json={
+            "title": "Fixture case",
+            "material": "LLDPE film grade",
+            "qty_t": 500,
+            "delivery_place": "Rotterdam",
+            "delivery_by": "2026-03-15",
+            "budget_eur": 700000,
+            "freight_eur_per_t": 45,
+            "duty_pct": 0,
+        },
+    )
+    assert r.status_code == 201, r.text
+    case_id = r.json()["id"]
+    for name in ("quote_polychem.txt", "quote_gulfresin.txt", "quote_nordicfilm.txt"):
+        with (FIXTURES_DIR / "quotes" / name).open("rb") as fh:
+            up = client.post(f"/api/cases/{case_id}/files", headers=auth_header, files={"file": (name, fh, "text/plain")})
+        assert up.status_code == 200, up.text
+    return case_id

@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from app.config import FIXTURES_DIR
 from app.graph.build import get_graph, initial_state, resume_case, run_case, thread_config
-from app.tools.email import write_outbox
 
 
 def _seed_state(case_id: str = "case-seed-1"):
@@ -70,7 +67,6 @@ def test_recommendation_matches_label(labels):
 
 def test_step_cap(monkeypatch):
     from app.config import get_settings
-    import app.graph.nodes as nodes
 
     monkeypatch.setenv("PROCURA_MAX_STEPS", "3")
     get_settings.cache_clear()
