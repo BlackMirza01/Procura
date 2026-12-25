@@ -10,3 +10,6 @@ frontend/dist/
 backend/tests/_tmp/
 .env
 *.egg-info/
+.ruff_cache/
+.coverage
+node_modules/

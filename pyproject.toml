@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["frontend", "data", "uploads", "outbox"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+# B008: FastAPI's Depends() in defaults is the intended pattern. E501 is left to the formatter.
+ignore = ["B008", "E501"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "backend/tests", "frontend", ".venv"]
