@@ -7,7 +7,6 @@ from app.graph.state import CaseState, FieldCite, QuoteExtraction
 from app.llm.mock import fake_llm_call
 from app.tools.pdf import page_of_match
 
-
 _PRICE = re.compile(
     r"(?:price|unit\s*price|rate)\s*[:=]?\s*([€$£]|EUR|USD|GBP)?\s*([0-9][0-9.,]*)\s*(?:/|\s*per\s*)?\s*(?:t|tonne|mt)?",
     re.I,

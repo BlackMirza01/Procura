@@ -59,9 +59,27 @@ def decide(
     if appr.status != "open":
         raise HTTPException(status_code=409, detail="Approval already decided")
 
+    # Claim the approval in one UPDATE so two concurrent requests cannot both resume the run.
+    claimed = (
+        db.query(Approval)
+        .filter(Approval.id == approval_id, Approval.status == "open")
+        .update({"status": "deciding", "decided_by": user.id}, synchronize_session=False)
+    )
+    db.commit()
+    if claimed != 1:
+        raise HTTPException(status_code=409, detail="Approval already decided")
+    db.refresh(appr)
+
     decision = {"action": body.action, "value": body.value}
-    appr.decided_by = user.id
-    result = continue_run(db, case, decision, appr)
+    try:
+        result = continue_run(db, case, decision, appr)
+    except Exception:
+        db.rollback()
+        db.query(Approval).filter(Approval.id == approval_id, Approval.status == "deciding").update(
+            {"status": "open", "decided_by": None}, synchronize_session=False
+        )
+        db.commit()
+        raise
     return {
         "status": result["case"].status,
         "interrupt": result["interrupt"],

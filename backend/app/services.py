@@ -75,17 +75,24 @@ def open_approval(db: Session, case_id: str, kind: str, payload: dict[str, Any])
     return appr
 
 
+ALLOWED_QUOTE_SUFFIXES = {".txt", ".md", ".csv"}
+
+
+class UnsupportedFileType(ValueError):
+    pass
+
+
 def save_upload(db: Session, case: Case, filename: str, data: bytes) -> CaseFile:
+    suffix = (Path(filename).suffix or ".txt").lower()
+    if suffix not in ALLOWED_QUOTE_SUFFIXES:
+        allowed = ", ".join(sorted(ALLOWED_QUOTE_SUFFIXES))
+        raise UnsupportedFileType(f"Unsupported file type {suffix!r}; use one of: {allowed}")
     file_id = str(uuid.uuid4())
     dest_dir = UPLOAD_DIR / case.id
     dest_dir.mkdir(parents=True, exist_ok=True)
-    # keep original suffix; treat unknown as .txt for the mock reader
-    suffix = Path(filename).suffix or ".txt"
     path = dest_dir / f"{file_id}{suffix}"
     path.write_bytes(data)
-    text, pages = read_quote_text(path)
-    # if binary garbage, still store; extraction will just find nothing
-    _ = text
+    _, pages = read_quote_text(path)
     cf = CaseFile(
         id=file_id,
         case_id=case.id,

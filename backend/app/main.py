@@ -13,7 +13,8 @@ from app.seed import seed_if_empty
 async def lifespan(_app: FastAPI):
     get_settings()
     init_db()
-    seed_if_empty()
+    if get_settings().seed_demo_data:
+        seed_if_empty()
     # warm the graph / sqlite checkpointer
     from app.graph.build import get_graph
 
@@ -24,12 +25,14 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Procura", version="0.1.0", lifespan=lifespan)
 settings = get_settings()
 origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+if not origins:
+    raise RuntimeError("PROCURA_CORS_ORIGINS must list at least one origin")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins or ["*"],
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth.router, prefix="/api")

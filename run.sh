@@ -15,6 +15,18 @@ export PYTHONPATH="$ROOT/backend"
 export PROCURA_DATABASE_URL="${PROCURA_DATABASE_URL:-sqlite:///$ROOT/data/procura.db}"
 export PROCURA_CHECKPOINT_DB="${PROCURA_CHECKPOINT_DB:-$ROOT/data/checkpoints.db}"
 
+if [[ ! -f .env ]]; then
+  {
+    printf 'PROCURA_SECRET_KEY=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    printf 'PROCURA_DEMO_PASSWORD=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(12))')"
+    printf 'PROCURA_SEED_DEMO_DATA=true\n'
+  } > .env
+fi
+set -a
+# shellcheck disable=SC1091
+source .env
+set +a
+
 python -m app.seed
 
 # API
@@ -37,5 +49,5 @@ fi
 UI_PID=$!
 
 echo "Procura API http://127.0.0.1:8106  UI http://127.0.0.1:5206"
-echo "Login buyer@procura.local / password123"
+echo "Demo user: buyer@procura.local (password: PROCURA_DEMO_PASSWORD in .env)"
 wait

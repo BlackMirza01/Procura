@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import json
 import uuid
-from typing import Any
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import Approval, Case, Event, User
 from app.schemas import CaseCreate, CaseListItem, CaseOut, EventOut, FileOut
-from app.services import save_upload, start_run, sync_case_from_graph
+from app.services import UnsupportedFileType, save_upload, start_run, sync_case_from_graph
+from app.uploads import read_limited
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -125,12 +126,14 @@ async def upload_file(
     case = db.query(Case).filter(Case.id == case_id, Case.owner_id == user.id).first()
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
-    if len(case.files) >= 10:
-        raise HTTPException(status_code=400, detail="Max 10 files")
-    data = await file.read()
-    if len(data) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="File too large (20 MB)")
-    cf = save_upload(db, case, file.filename or "quote.txt", data)
+    settings = get_settings()
+    if len(case.files) >= settings.max_files_per_case:
+        raise HTTPException(status_code=400, detail=f"Max {settings.max_files_per_case} files")
+    data = await read_limited(file, settings.max_upload_bytes)
+    try:
+        cf = save_upload(db, case, file.filename or "quote.txt", data)
+    except UnsupportedFileType as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from None
     return FileOut.model_validate(cf)
 
 

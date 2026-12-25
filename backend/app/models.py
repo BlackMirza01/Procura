@@ -75,7 +75,7 @@ class Approval(Base):
     case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"))
     kind: Mapped[str] = mapped_column(String(32))  # plan | recommendation | email | question
     payload_json: Mapped[str] = mapped_column(Text, default="{}")
-    status: Mapped[str] = mapped_column(String(32), default="open")  # open | decided
+    status: Mapped[str] = mapped_column(String(32), default="open")  # open | deciding | decided
     answer_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     decided_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

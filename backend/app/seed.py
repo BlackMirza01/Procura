@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import secrets
 import uuid
-from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -15,21 +16,28 @@ from app.security import hash_password
 from app.services import copy_fixture_into_case
 
 
-def seed_if_empty() -> None:
+def _demo_password() -> str:
+    return os.environ.get("PROCURA_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+
+
+def seed_if_empty(demo_password: str | None = None) -> str | None:
+    """Create the demo buyer and case once. Returns the password if a user was created."""
     init_db()
     db = SessionLocal()
     try:
         if db.query(User).filter(User.email == "buyer@procura.local").first():
-            return
-        _seed(db)
+            return None
+        password = demo_password or _demo_password()
+        _seed(db, password)
+        return password
     finally:
         db.close()
 
 
-def _seed(db: Session) -> None:
+def _seed(db: Session, password: str) -> None:
     buyer = User(
         email="buyer@procura.local",
-        password_hash=hash_password("password123"),
+        password_hash=hash_password(password),
         role="buyer",
         name="Alex Buyer",
     )
@@ -67,17 +75,13 @@ def _seed(db: Session) -> None:
 
 
 def main() -> None:
-    init_db()
-    db = SessionLocal()
-    try:
-        existing = db.query(User).filter(User.email == "buyer@procura.local").first()
-        if existing:
-            print("already seeded")
-            return
-        _seed(db)
-        print("seeded buyer@procura.local / password123")
-    finally:
-        db.close()
+    password = seed_if_empty()
+    if password is None:
+        print("already seeded")
+    elif os.environ.get("PROCURA_DEMO_PASSWORD"):
+        print("seeded buyer@procura.local with PROCURA_DEMO_PASSWORD")
+    else:
+        print(f"seeded buyer@procura.local; password: {password}")
 
 
 if __name__ == "__main__":

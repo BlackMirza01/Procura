@@ -50,12 +50,9 @@ def draft_email(state: CaseState) -> dict[str, Any]:
     rec = state.get("recommendation") or {}
     chosen = rec.get("chosen") or "Supplier"
     req = state.get("request") or {}
-    to = f"sales@{chosen.lower().replace(' ', '').replace('.', '')}.example"
-    # keep a readable demo address
     to = "sales@supplier.example"
-    for name, profile in (state.get("suppliers") or {}).items():
+    for name in state.get("suppliers") or {}:
         if name == chosen:
-            # derive from fixture-ish name
             slug = "".join(ch for ch in name.lower() if ch.isalnum())
             to = f"sales@{slug}.example"
             break
