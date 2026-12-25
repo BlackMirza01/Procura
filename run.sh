@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+# "pwd -W" gives a native path under Git Bash on Windows
+ROOT="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"
+PYTHON=python3
+"$PYTHON" -c "" 2>/dev/null || PYTHON=python
 cd "$ROOT"
 
 if [[ ! -d .venv ]]; then
-  python3 -m venv .venv
+  "$PYTHON" -m venv .venv
 fi
+# virtualenvs keep their programs in Scripts/ on Windows and bin/ elsewhere
+VENV_BIN=.venv/bin
+[[ -d .venv/Scripts ]] && VENV_BIN=.venv/Scripts
 # shellcheck disable=SC1091
-source .venv/bin/activate
-pip install -q -r backend/requirements.txt
+source "$VENV_BIN/activate"
+python -m pip install -q -r backend/requirements.txt
 
 mkdir -p data uploads outbox
 export PYTHONPATH="$ROOT/backend"
@@ -17,8 +23,8 @@ export PROCURA_CHECKPOINT_DB="${PROCURA_CHECKPOINT_DB:-$ROOT/data/checkpoints.db
 
 if [[ ! -f .env ]]; then
   {
-    printf 'PROCURA_SECRET_KEY=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
-    printf 'PROCURA_DEMO_PASSWORD=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(12))')"
+    printf 'PROCURA_SECRET_KEY=%s\n' "$("$PYTHON" -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    printf 'PROCURA_DEMO_PASSWORD=%s\n' "$("$PYTHON" -c 'import secrets; print(secrets.token_urlsafe(12))')"
     printf 'PROCURA_SEED_DEMO_DATA=true\n'
   } > .env
 fi
