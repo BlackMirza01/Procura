@@ -4,6 +4,33 @@ Multi-agent sourcing helper for comparing supplier quotes. A supervisor routes r
 
 Built with **LangGraph** (checkpointed graph + `interrupt()`), FastAPI on `:8106`, and a small React UI on `:5206`. No paid model APIs — agents use fixtures and simple heuristics so demos stay free and deterministic.
 
+## What was fixed and improved
+
+After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
+
+**Security**
+
+- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
+- Login attempts are limited to 5 failures per 15 minutes for each address and email.
+- Quote uploads are limited by file type, size and number per case.
+- Email headers and outbox file names can no longer be manipulated through user input.
+- Cross-origin access is limited to listed origins, methods and headers.
+
+**Correctness**
+
+- Two simultaneous decisions on one approval can no longer both resume the run.
+- If resuming fails, the approval reopens so it can be decided again.
+
+**Setup and packages**
+
+- `run.sh` now also works on Windows (Git Bash).
+
+**Testing**
+
+- 22 automated backend tests pass, including new ones for these fixes.
+- The app was started from a clean copy, then checked for page loading, login, rejected wrong passwords and API responses.
+- GitHub Actions runs linting, tests, dependency audits and a secret scan on every push.
+
 ## Quick start
 
 ```bash
@@ -81,7 +108,7 @@ outbox/                approved emails land here as .eml files
 
 ```bash
 make install   # Python dev tools and frontend dependencies
-make check     # ruff, tests, bandit, pip-audit, frontend lint and build
+make check     # ruff, tests, bandit, pip-audit, frontend build
 ```
 
 CI runs the same checks on every push and pull request, plus a secret scan with gitleaks. To run the linters before each commit: `pip install pre-commit && pre-commit install`.
