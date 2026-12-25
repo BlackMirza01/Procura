@@ -25,7 +25,7 @@ uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8106
 cd frontend && npm install && npm run dev
 ```
 
-Login: `buyer@procura.local` / `password123`
+`run.sh` creates a `.env` on first start with a random secret key and demo password. Sign in as `buyer@procura.local` with `PROCURA_DEMO_PASSWORD` from that file. Demo data only loads when `PROCURA_SEED_DEMO_DATA=true`.
 
 Seed data: one 500 t film-grade LLDPE case with three quote files and a local `suppliers.json` “web search”.
 
@@ -49,7 +49,7 @@ Checkpoints live in SQLite (`data/checkpoints.db`) via LangGraph’s SqliteSaver
 ```bash
 source .venv/bin/activate
 cd backend
-PYTHONPATH=. pytest -q
+PROCURA_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))') PYTHONPATH=. pytest -q
 ```
 
 Covers pause/resume (including after rebuilding the graph), extraction accuracy vs labelled fixtures, recommendation = labelled supplier on the seed case, step cap, and “no outbox file until email approved”.
@@ -70,6 +70,21 @@ outbox/                approved emails land here as .eml files
 - Web search never leaves the box; it reads `fixtures/suppliers.json`.  
 - Quote “PDFs” in the demo are text files with `--- page N ---` markers.  
 - Rejecting the plan fails the case; rejecting the recommendation sends it back through analysis.
+
+## Upload and approval rules
+
+- Quote uploads accept `.txt`, `.md` and `.csv` up to 10 MB, ten files per case. Also cap request size at your reverse proxy.
+- An approval is claimed with a single conditional update, so two simultaneous decisions cannot both resume the run; a failed resume re-opens the approval.
+- Login is rate limited per client address and email.
+
+## Development
+
+```bash
+make install   # Python dev tools and frontend dependencies
+make check     # ruff, tests, bandit, pip-audit, frontend lint and build
+```
+
+CI runs the same checks on every push and pull request, plus a secret scan with gitleaks. To run the linters before each commit: `pip install pre-commit && pre-commit install`.
 
 ## About the code
 
