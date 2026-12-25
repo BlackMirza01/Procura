@@ -15,8 +15,8 @@ function statusBadge(status) {
 }
 
 function LoginPage({ onLogin }) {
-  const [email, setEmail] = useState("buyer@procura.local");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
