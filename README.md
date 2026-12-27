@@ -34,7 +34,6 @@ After the first version, the project went through a round of review, fixes and t
 ## Quick start
 
 ```bash
-cd projects/06-Procura
 ./run.sh
 ```
 
