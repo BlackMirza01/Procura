@@ -111,7 +111,3 @@ make check     # ruff, tests, bandit, pip-audit, frontend build
 ```
 
 CI runs the same checks on every push and pull request, plus a secret scan with gitleaks. To run the linters before each commit: `pip install pre-commit && pre-commit install`.
-
-## About the code
-
-This project was made with AI assistance. All fixing and code review was done by me ([BlackMirza01](https://github.com/BlackMirza01)).
