@@ -4,26 +4,20 @@ Multi-agent sourcing helper for comparing supplier quotes. A supervisor routes r
 
 Built with **LangGraph** (checkpointed graph + `interrupt()`), FastAPI on `:8106`, and a small React UI on `:5206`. No paid model APIs — agents use fixtures and simple heuristics so demos stay free and deterministic.
 
-## What was fixed and improved
+## Challenges and fixes
 
 After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
 
-**Security**
-
-- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
-- Login attempts are limited to 5 failures per 15 minutes for each address and email.
-- Quote uploads are limited by file type, size and number per case.
-- Email headers and outbox file names can no longer be manipulated through user input.
-- Cross-origin access is limited to listed origins, methods and headers.
-
-**Correctness**
-
-- Two simultaneous decisions on one approval can no longer both resume the run.
-- If resuming fails, the approval reopens so it can be decided again.
-
-**Setup and packages**
-
-- `run.sh` now also works on Windows (Git Bash).
+| Problem | Fix |
+|---|---|
+| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
+| Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
+| Quote uploads were not limited | File type, size and number per case are limited |
+| User input could manipulate email headers and outbox file names | Both are protected |
+| Cross-origin access was too open | Only listed origins, methods and headers are allowed |
+| Two simultaneous decisions could both resume a run | Only one can resume it |
+| A failed resume left the approval closed | The approval reopens |
+| `run.sh` did not work on Windows | It now works in Git Bash |
 
 **Testing**
 
